@@ -65,6 +65,16 @@ class NoteStore {
         notes_.erase(it, notes_.end());
         return true;
     }
+    // Hydrate one persisted note at startup (Postgres load); keeps its id.
+    bool load(const Note& note) {
+        if (note.id <= 0 || !valid(note.title, note.body)) return false;
+        std::lock_guard<std::mutex> lock(mu_);
+        for (const auto& n : notes_)
+            if (n.id == note.id) return false;
+        notes_.push_back(note);
+        if (note.id >= nextId_) nextId_ = note.id + 1;
+        return true;
+    }
     static bool valid(const std::string& title, const std::string& body) {
         return !title.empty() && title.size() <= 200 && body.size() <= 10000;
     }
