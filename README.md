@@ -1,59 +1,22 @@
-# Drogon Notes API
+# Notes API (C++ / Drogon)
 
-![C++](https://img.shields.io/badge/C%2B%2B-00599C?style=for-the-badge&logo=cplusplus&logoColor=white)
+Drogon 1.9 / C++17 notes REST API. Store logic is a pure header
+(`src/NoteStore.h`, thread-safe, no Drogon dependency) with its own test.
 
-A C++ REST API built with the Drogon framework for managing notes — create, read, update, and delete notes through REST endpoints.
-
-## 🛠️ Tech Stack
-- C++17
-- Drogon framework
-- CMake
-- REST APIs
-
-## 📦 Project Archive
-The full source code is provided in `drogon-notes-api.zip` in this repository. Download and unzip it to explore or run the project.
-
-## 🚀 Getting Started
-
-### Prerequisites
-- C++17 compiler (GCC or Clang)
-- CMake 3.5 or newer
-- Drogon framework and its dependencies (Jsoncpp, OpenSSL, zlib) installed — see `CMakeLists.txt` in the archive for exact requirements
-
-### 1. Unzip the project
-```bash
-unzip drogon-notes-api.zip
-cd drogon-notes-api
-```
-If the extracted folder has a different name, `cd` into that folder (the one containing `CMakeLists.txt`).
-
-### 2. Build
-```bash
-cmake -S . -B build
-cmake --build build -j
+## Build and run
+```sh
+cmake -B build -DCMAKE_PREFIX_PATH=/path/to/drogon-install
+cmake --build build
+./build/store_test        # unit test
+./build/notes_api 8084    # http://127.0.0.1:8084
 ```
 
-### 3. Run tests (if included)
-```bash
-ctest --test-dir build
-```
+## Endpoints
+- `GET /healthz`
+- `POST /notes` `{"title":"Shopping","body":"milk","tags":["home"]}` -> 201
+- `GET /notes?search=milk&tag=home` (search is case-insensitive, title+body)
+- `GET|PUT|DELETE /notes/{id}`
 
-### 4. Run the application
-```bash
-./build/drogon-notes-api
-```
-If the executable has a different name, run the binary produced in the `build` folder.
-
-### 5. Port
-The server listens on port **8080** by default:
-
-```
-http://localhost:8080
-```
-To use a different port, change the listener port in the application entry point (`main.cc`) or `config.json` if present, rebuild, and restart.
-
-## 👤 Author
-**Keshav Sharma** — Software Engineer
-- GitHub: https://github.com/Keshav2136
-- Portfolio: https://developer.fluxiondynamic.com
-- LinkedIn: https://www.linkedin.com/in/keshav2136
+## Honest limits
+Starter-grade: in-memory (notes lost on restart), no auth, binds
+127.0.0.1 only. Not production.
